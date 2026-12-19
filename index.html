@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalender im Vergleich</title>
+<meta name="claude:search" content="Zwei Kalender nebeneinander: links der gewohnte gregorianische Monatskalender mit hervorgehobenem heutigen Tag und laufender Uhr, rechts derselbe Tag in einem 13-Monats-Kalender mit 28 Tagen pro Monat, der am 1. März beginnt. Feiertage erscheinen in beiden Ansichten synchron, ein Klick auf einen Tag zeigt ihn auf beiden Seiten. Ein Kalendervergleich in Wandkalender-Optik mit roten Feiertagen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5d6470,#9aa2ad);
+--line:light-dark(#e3e5e9,#262b33);--cell:light-dark(#f5f6f8,#171b21);
+--red:light-dark(#d7261e,#ff6b5e);--blue:light-dark(#1f4fd1,#7da2ff);--blue-bg:light-dark(#1f4fd1,#1a2c5c);
+--sel:light-dark(#fff1c2,#4a3d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(4vw,16px) 8px;max-width:1320px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:800;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:20px max(4vw,16px) 40px;max-width:1320px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{border-radius:18px;padding:clamp(16px,2.4vw,28px);border:1px solid var(--line)}
+section.t13{background:var(--blue-bg);color:#fff;border-color:transparent}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0;flex:1 1 auto;font-weight:700}
+h2 small{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
+button{font:inherit;cursor:pointer;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 12px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.t13 button{border-color:rgba(255,255,255,.3)}
+.t13 button:focus-visible{outline-color:#ffd84a}
+.grid{display:grid;gap:4px}
+.g8{grid-template-columns:2.2em repeat(7,minmax(0,1fr))}
+.g7{grid-template-columns:2.6em repeat(7,minmax(0,1fr))}
+.hd{font-size:13px;text-align:center;color:var(--mute);padding:4px 0;font-weight:500}
+.t13 .hd{color:rgba(255,255,255,.7)}
+.kw{font-size:13px;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.t13 .kw{color:rgba(255,255,255,.7)}
+.d{position:relative;aspect-ratio:1/.86;border-radius:10px;background:var(--cell);border:2px solid transparent;padding:6px 7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:48px;overflow:hidden}
+.d b{font-size:clamp(17px,2vw,24px);font-weight:700;line-height:1}
+.d i{font-style:normal;font-size:13px;line-height:1.15;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d.out{opacity:.38}
+.d.we b{color:var(--mute)}
+.d.hol b,.d.hol i.h{color:var(--red)}
+.d.today{background:var(--red);color:#fff}
+.d.today b,.d.today i{color:#fff!important}
+.d.sel{border-color:var(--ink)}
+.t13 .d{background:rgba(255,255,255,.1);border-color:transparent}
+.t13 .d i.h{display:none}
+.t13 .d.we b{color:rgba(255,255,255,.7)}
+.t13 .d i{color:rgba(255,255,255,.75)}
+.t13 .d.hol b,.t13 .d.hol i.h{color:#ffd84a}
+.t13 .d.today{background:#fff;color:var(--blue)}
+.t13 .d.today b,.t13 .d.today i{color:#1f4fd1!important}
+.t13 .d.sel{border-color:#ffd84a}
+.t13 .d.ny{background:#ffd84a;color:#14161a}
+.t13 .d.ny b,.t13 .d.ny i{color:#14161a!important}
+.nyrow{grid-column:1/-1;font-size:13px;font-weight:700;margin-top:8px;color:#ffd84a}
+.clock{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.clock .t{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.clock .dt{font-size:20px;font-weight:500;margin-top:6px}
+.clock .z{font-size:14px;color:var(--mute)}
+.fmt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:22px}
+@media(max-width:480px){.fmt{grid-template-columns:minmax(0,1fr)}}
+.fmt div{background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px}
+.fmt span{display:block;font-size:13px;opacity:.8}
+.fmt strong{display:block;font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.fmt em{font-style:normal;font-size:13px;opacity:.8}
+.cap{font-size:14px;margin-top:18px;opacity:.85}
+.months{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:0 0 14px}
+.months button{min-width:0;padding:0;font-size:13px;border-radius:6px;background:rgba(255,255,255,.1);border:0}
+.months button.on{background:#fff;color:#1f4fd1;font-weight:700}
+.months button.now{box-shadow:inset 0 -3px 0 #ffd84a}
+ul.hl{list-style:none;padding:0;margin:16px 0 0;font-size:15px}
+ul.hl li{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.t13 ul.hl li{border-color:rgba(255,255,255,.18)}
+ul.hl li b{min-width:7.5em;font-variant-numeric:tabular-nums}
+ul.hl:empty{display:none}
+.sel-line{font-size:15px;margin-top:10px;color:var(--mute)}
+.sel-line button{min-height:36px;margin-left:6px}
+footer{max-width:1320px;margin:auto;padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:14px}
+footer p{max-width:80ch;margin:0 0 6px}
+@media(max-width:560px){.d i.g{display:none}.d{aspect-ratio:1/1;padding:5px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Kalender im Vergleich</h1>
+<p>Links der gewohnte Kalender, rechts derselbe Tag im 13-Monats-Kalender: 13 × 28 Tage, Jahresbeginn am 1. März, ein bis zwei Neujahrstage am Ende. Ein Klick auf einen Tag zeigt ihn auf beiden Seiten.</p>
+</header>
+<main>
+<section class="greg" aria-label="Gregorianischer Kalender">
+  <div class="bar">
+    <h2 id="gTitle">Monat</h2>
+    <button id="gPrev" aria-label="Vorheriger Monat">‹</button>
+    <button id="gToday">Heute</button>
+    <button id="gNext" aria-label="Nächster Monat">›</button>
+  </div>
+  <div class="grid g8" id="gGrid"></div>
+  <ul class="hl" id="gHol"></ul>
+  <div class="clock">
+    <div class="t" id="clkT">--:--:--</div>
+    <div class="dt" id="clkD">–</div>
+    <div class="z" id="clkZ"></div>
+  </div>
+</section>
+
+<section class="t13" aria-label="13-Monats-Kalender">
+  <div class="bar">
+    <h2 id="tTitle">Monat</h2>
+    <button id="tPrev" aria-label="Vorheriger Monat">‹</button>
+    <button id="tToday">Heute</button>
+    <button id="tNext" aria-label="Nächster Monat">›</button>
+  </div>
+  <div class="months" id="tMonths" aria-label="Monate 1 bis 13"></div>
+  <div class="grid g7" id="tGrid"></div>
+  <div class="fmt">
+    <div><span>dd/mm/yyyy</span><strong id="f1">–</strong></div>
+    <div><span>Tag/Woche/Monat/Jahr</span><strong id="f2">–</strong><em id="f2n"></em></div>
+  </div>
+  <div class="cap" id="tCap"></div>
+  <ul class="hl" id="tHol"></ul>
+</section>
+</main>
+<footer>
+<p>Feiertage: bundesweite gesetzliche Feiertage in Deutschland. Das 13-Monats-Jahr trägt die Zahl des Jahres, in dem es am 1. März beginnt. Monat 13 hat 29 Tage, im Jahr vor einem Schaltjahr 30; Tag 29 und 30 sind Neujahrsfeiertage.</p>
+</footer>
+<script>
+{
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const p2=n=>String(n).padStart(2,'0');
+// day number (days since epoch) from y,m(0-11),d — UTC arithmetic, no DST issues
+const dn=(y,m,d)=>Math.round(Date.UTC(y,m,d)/864e5);
+const ymd=n=>{const t=new Date(n*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth(),d:t.getUTCDate(),w:t.getUTCDay()}};
+const todayDn=()=>{const t=new Date();return dn(t.getFullYear(),t.getMonth(),t.getDate())};
+const leap=y=>(y%4===0&&y%100!==0)||y%400===0;
+
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return dn(y,mo-1,da)}
+const holCache={};
+function hols(y){
+  if(holCache[y])return holCache[y];
+  const e=easter(y),o={};
+  [[dn(y,0,1),'Neujahr'],[e-2,'Karfreitag'],[e+1,'Ostermontag'],[dn(y,4,1),'Tag der Arbeit'],[e+39,'Christi Himmelfahrt'],[e+50,'Pfingstmontag'],[dn(y,9,3),'Tag der Deutschen Einheit'],[dn(y,11,25),'1. Weihnachtstag'],[dn(y,11,26),'2. Weihnachtstag']].forEach(([n,s])=>o[n]=s);
+  return holCache[y]=o;
+}
+const hol=n=>hols(ymd(n).y)[n];
+
+// 13-month conversion
+function t13(n){
+  const g=ymd(n),Y=g.m>=2?g.y:g.y-1,i=n-dn(Y,2,1);
+  const M=Math.min(13,Math.floor(i/28)+1),D=i-(M-1)*28+1;
+  return{Y,M,D,W:Math.ceil(D/7),T:(D-1)%7+1,ny:D>28};
+}
+const t13start=(Y,M)=>dn(Y,2,1)+(M-1)*28;
+const t13len=(Y,M)=>M<13?28:(leap(Y+1)?30:29);
+const isoWeek=n=>{const w=(ymd(n).w+6)%7,th=n-w+3,y=ymd(th).y;return Math.floor((th-dn(y,0,1))/7)+1};
+const gStr=n=>{const g=ymd(n);return`${p2(g.d)}.${p2(g.m+1)}.${g.y}`};
+
+const S={sel:todayDn(),gy:0,gm:0,ty:0,tm:0,today:todayDn()};
+const $=id=>document.getElementById(id);
+
+function syncViews(n){const g=ymd(n),t=t13(n);S.gy=g.y;S.gm=g.m;S.ty=t.Y;S.tm=t.M}
+
+function cell(n,cls,main,sub,h){
+  const c=[ 'd',...cls];
+  if(h)c.push('hol');
+  if(n===S.today)c.push('today');
+  if(n===S.sel)c.push('sel');
+  const lbl=gStr(n)+(h?' – '+h:'');
+  return`<button class="${c.join(' ')}" data-n="${n}" aria-label="${lbl}" title="${lbl}"><b>${main}</b>${h?`<i class="h">${h}</i>`:''}${sub?`<i class="g">${sub}</i>`:''}</button>`;
+}
+
+function renderG(){
+  const {gy:y,gm:m}=S,first=dn(y,m,1),len=dn(y,m+1,1)-first,off=(ymd(first).w+6)%7,start=first-off;
+  const rows=Math.ceil((off+len)/7);
+  $('gTitle').textContent=`${MON[m]} ${y}`;
+  let h='<div class="hd">KW</div>'+WD.map(d=>`<div class="hd">${d}</div>`).join('');
+  const list=[];
+  for(let r=0;r<rows;r++){
+    h+=`<div class="kw">${isoWeek(start+r*7)}</div>`;
+    for(let c=0;c<7;c++){
+      const n=start+r*7+c,g=ymd(n),hn=hol(n),out=g.m!==m;
+      if(hn&&!out)list.push(`<li><b>${gStr(n)}</b>${hn}</li>`);
+      h+=cell(n,[out?'out':'',c>4?'we':''].filter(Boolean),g.d,'',hn);
+    }
+  }
+  $('gGrid').innerHTML=h;$('gHol').innerHTML=list.join('');
+}
+
+function renderT(){
+  const {ty:Y,tm:M}=S,st=t13start(Y,M),len=t13len(Y,M),cur=t13(S.today);
+  $('tTitle').innerHTML=`Monat ${M} · ${Y}<small>${gStr(st)} – ${gStr(st+len-1)}</small>`;
+  $('tMonths').innerHTML=Array.from({length:13},(_,i)=>`<button data-m="${i+1}" class="${i+1===M?'on':''} ${cur.Y===Y&&cur.M===i+1?'now':''}" aria-label="Monat ${i+1}">${i+1}</button>`).join('');
+  let h='<div class="hd">KW</div>'+WD.map(d=>`<div class="hd">${d}</div>`).join('');
+  const list=[];
+  for(let w=0;w<4;w++){
+    h+=`<div class="kw">${(M-1)*4+w+1}</div>`;
+    for(let t=0;t<7;t++){
+      const n=st+w*7+t,g=ymd(n),hn=hol(n);
+      if(hn)list.push(`<li><b>${p2(w*7+t+1)}/${p2(M)}/${Y}</b>${hn} (${gStr(n)})</li>`);
+      h+=cell(n,[t>4?'we':''].filter(Boolean),w*7+t+1,`${p2(g.d)}.${p2(g.m+1)}.`,hn);
+    }
+  }
+  if(len>28){
+    h+='<div class="nyrow">Neujahrsfeiertage</div><div class="kw">NJ</div>';
+    for(let k=28;k<len;k++){const n=st+k,g=ymd(n);
+      list.push(`<li><b>${k+1}/13/${Y}</b>Neujahrsfeiertag (${gStr(n)})</li>`);
+      h+=cell(n,['ny'],k+1,`${p2(g.d)}.${p2(g.m+1)}.`,'Neujahr '+(k-27));}
+  }
+  $('tGrid').innerHTML=h;$('tHol').innerHTML=list.join('');
+}
+
+function renderFmt(){
+  const t=t13(S.sel),isT=S.sel===S.today;
+  $('f1').textContent=`${p2(t.D)}/${p2(t.M)}/${t.Y}`;
+  $('f2').textContent=`${t.T}/${t.W}/${t.M}/${t.Y}`;
+  $('f2n').textContent=t.ny?`Neujahrsfeiertag ${t.D-28}`:`Tag ${t.T} der Woche ${t.W}`;
+  const g=ymd(S.sel),h=hol(S.sel)||(t.ny?'Neujahrsfeiertag':'');
+  $('tCap').innerHTML='';
+  $('tCap').append(`${isT?'Heute':'Ausgewählt'}: ${t.ny?'Neujahrsfeiertag '+(t.D-28):WDL[t.T%7]}, ${t.D}. Monat ${t.M} ${t.Y}${t.ny?'':' · KW '+((t.M-1)*4+t.W)}${h&&!t.ny?' · '+h:''}`);
+  if(!isT){const b=document.createElement('button');b.textContent='Zurück zu heute';b.style.marginLeft='8px';b.style.minHeight='36px';b.onclick=goToday;$('tCap').append(b)}
+}
+
+const render=()=>{renderG();renderT();renderFmt()};
+function select(n){S.sel=n;syncViews(n);render()}
+function goToday(){S.today=todayDn();select(S.today)}
+
+$('gPrev').onclick=()=>{S.gm--;if(S.gm<0){S.gm=11;S.gy--}renderG()};
+$('gNext').onclick=()=>{S.gm++;if(S.gm>11){S.gm=0;S.gy++}renderG()};
+$('tPrev').onclick=()=>{S.tm--;if(S.tm<1){S.tm=13;S.ty--}renderT()};
+$('tNext').onclick=()=>{S.tm++;if(S.tm>13){S.tm=1;S.ty++}renderT()};
+$('gToday').onclick=goToday;$('tToday').onclick=goToday;
+document.addEventListener('click',e=>{
+  const d=e.target.closest('.d');if(d)return select(+d.dataset.n);
+  const m=e.target.closest('#tMonths button');if(m){S.tm=+m.dataset.m;renderT()}
+});
+
+const fD=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fT=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+function tick(){
+  const now=new Date();
+  $('clkT').textContent=fT.format(now);
+  $('clkD').textContent=fD.format(now);
+  const o=-now.getTimezoneOffset(),s=o>=0?'+':'−';
+  $('clkZ').textContent=`Lokale Zeit · ${tz} · UTC${s}${p2(Math.floor(Math.abs(o)/60))}:${p2(Math.abs(o)%60)}`;
+  const td=todayDn();
+  if(td!==S.today){const wasSel=S.sel===S.today;S.today=td;if(wasSel)select(td);else render()}
+}
+syncViews(S.sel);render();tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
