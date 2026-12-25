@@ -10,3 +10,7 @@ Die bundesweiten gesetzlichen Feiertage in Deutschland erscheinen in beiden Kale
 ## Nutzen
 
 `index.html` im Browser öffnen, oder über GitHub Pages ausliefern (Settings → Pages → Branch `main`, Ordner `/ (root)`).
+
+## Lizenz
+
+© 2026 byoernn. Der Code und die eigenen Inhalte stehen unter der [GNU General Public License 3.0](LICENSE).
